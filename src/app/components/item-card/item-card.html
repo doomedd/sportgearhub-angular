@@ -1,6 +1,7 @@
-<div class="product-card" (click)="onSelectItem()" 
+<div class="product-card" 
      [class.popular]="product.popular" 
-     [class.out-of-stock]="!product.inStock">
+     [class.out-of-stock]="!product.inStock"
+     (click)="onSelectItem()">
   
   <div class="new-badge" *ngIf="product.isNew">
     🆕 НОВИНКА

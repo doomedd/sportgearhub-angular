@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';  // Для [(ngModel)]
+import { FormsModule } from '@angular/forms';
 import { SportProduct } from '../../shared/models/sport-product.model';
 import { ItemCard } from '../item-card/item-card';
 
@@ -14,8 +14,8 @@ import { ItemCard } from '../item-card/item-card';
 export class ItemsList {
   searchText: string = '';
   
-  // Оригінальний масив товарів
   allProducts: SportProduct[] = [
+    // ... той самий масив даних (скопіюй з попереднього файлу)
     {
       id: 1,
       name: 'Футбольний м\'яч',
@@ -23,7 +23,7 @@ export class ItemsList {
       price: 799,
       brand: 'Nike',
       description: 'Професійний футбольний м\'яч для матчів',
-      imageUrl: 'https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=400&h=300&fit=crop',
+      imageUrl: 'https://assetmanagerpim-res.cloudinary.com/images/w_600/q_90/0f1f176044004908a7ee879b69f7db66_9366/JD8021_00_plp_standard.WebP',
       rating: 4.5,
       inStock: true,
       isNew: true,
@@ -38,7 +38,7 @@ export class ItemsList {
       price: 1299,
       brand: 'Spalding',
       description: 'Офіційний баскетбольний м\'яч NBA',
-      imageUrl: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=400&h=300&fit=crop',
+      imageUrl: 'https://i.terrasport.ua/2024/11_05/15_15/u_files_store_1_3456486.jpg',
       rating: 4.8,
       inStock: true,
       isNew: false,
@@ -53,7 +53,7 @@ export class ItemsList {
       price: 2499,
       brand: 'Wilson',
       description: 'Професійна тенісна ракетка для турнірів',
-      imageUrl: 'https://images.unsplash.com/photo-1595435934247-5d33b7eac3c1?w=400&h=300&fit=crop',
+      imageUrl: 'https://m.sportmarket.ua/image/cache/catalog/i/cp/dm/3f571d33cf70ddb214a04d6b5c5c8bbb-800x800.jpg',
       rating: 4.7,
       inStock: false,
       isNew: true,
@@ -68,7 +68,7 @@ export class ItemsList {
       price: 3599,
       brand: 'Adidas',
       description: 'Легкі бігові кросівки для марафонів',
-      imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=300&fit=crop',
+      imageUrl: 'https://sportcity.ua/wa-data/public/shop/products/75/05/20575/images/231260/231260.750x0.jpg',
       rating: 4.9,
       inStock: true,
       isNew: false,
@@ -83,7 +83,7 @@ export class ItemsList {
       price: 899,
       brand: 'Proxima',
       description: 'Набір гантелей для домашніх тренувань',
-      imageUrl: 'https://images.unsplash.com/photo-1534258936925-c58bed479fcb?w=400&h=300&fit=crop',
+      imageUrl: 'https://images.prom.ua/2917882000_ganteli-10kg-2sht.jpg',
       rating: 4.3,
       inStock: true,
       isNew: false,
@@ -98,7 +98,7 @@ export class ItemsList {
       price: 599,
       brand: 'Speedo',
       description: 'Професійні плавки для змагань',
-      imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop',
+      imageUrl: 'https://joma.ua/media/cache/be/19/be1936106cc8ddb0547543a9b3083f4d.webp',
       rating: 4.6,
       inStock: false,
       isNew: false,
@@ -108,7 +108,6 @@ export class ItemsList {
     }
   ];
   
-  // Відфільтрований масив товарів для відображення
   get products(): SportProduct[] {
     if (!this.searchText.trim()) {
       return this.allProducts;
@@ -123,39 +122,38 @@ export class ItemsList {
     );
   }
   
-  // Обробник події вибору товару
   onItemSelected(selectedProduct: SportProduct) {
-    console.log('=== ВИБРАНО ТОВАР (з батьківського компонента) ===');
-    console.log('Назва:', selectedProduct.name);
-    console.log('Ціна:', selectedProduct.price, 'грн');
-    console.log('Категорія:', selectedProduct.category);
-    console.log('Бренд:', selectedProduct.brand);
-    console.log('===============================');
+    console.log('🔵🔵🔵 ВИБРАНО ТОВАР (з батьківського компонента) 🔵🔵🔵');
+    console.log('📦 Назва:', selectedProduct.name);
+    console.log('💰 Ціна:', selectedProduct.price, 'грн');
+    console.log('🏷️ Категорія:', selectedProduct.category);
+    console.log('🏢 Бренд:', selectedProduct.brand);
+    console.log('🎯 Рейтинг:', selectedProduct.rating, '/5');
+    console.log('📦 В наявності:', selectedProduct.inStock ? '✅ Так' : '❌ Ні');
+    console.log('🔵🔵🔵 КІНЕЦЬ ПОВІДОМЛЕННЯ 🔵🔵🔵');
     
-    // Тут можна додати додаткову логіку, наприклад:
-    // - виділення вибраного товару
-    // - додавання до кошика
-    // - перехід на детальну сторінку
+    // Можна додати візуальне виділення
+    alert(`Вибрано товар: ${selectedProduct.name}\nЦіна: ${selectedProduct.price} грн`);
   }
   
-  // Обробник події перегляду деталей
   onViewDetails(product: SportProduct) {
-    console.log('=== ПЕРЕГЛЯД ДЕТАЛЕЙ ===');
-    console.log('Деталі товару:', product);
-    console.log('Повна інформація:');
-    console.log('- ID:', product.id);
-    console.log('- Назва:', product.name);
-    console.log('- Категорія:', product.category);
-    console.log('- Ціна:', product.price, 'грн');
-    console.log('- Знижка:', product.discount, '%');
-    console.log('- Рейтинг:', product.rating);
-    console.log('- Кількість:', product.quantity, 'шт.');
-    console.log('- В наявності:', product.inStock ? 'Так' : 'Ні');
-    console.log('- Новий:', product.isNew ? 'Так' : 'Ні');
-    console.log('- Популярний:', product.popular ? 'Так' : 'Ні');
-    console.log('========================');
+    console.log('🟢🟢🟢 ПЕРЕГЛЯД ДЕТАЛЕЙ ТОВАРУ 🟢🟢🟢');
+    console.log('========== ПОВНА ІНФОРМАЦІЯ ==========');
+    console.log('🆔 ID:', product.id);
+    console.log('📦 Назва:', product.name);
+    console.log('🏷️ Категорія:', product.category);
+    console.log('💰 Ціна:', product.price, 'грн');
+    console.log('💸 Знижка:', product.discount, '%');
+    console.log('🎯 Рейтинг:', product.rating, '/5');
+    console.log('📊 Кількість:', product.quantity, 'шт.');
+    console.log('📦 В наявності:', product.inStock ? '✅ Так' : '❌ Ні');
+    console.log('🆕 Новий:', product.isNew ? '✅ Так' : '❌ Ні');
+    console.log('🔥 Популярний:', product.popular ? '✅ Так' : '❌ Ні');
+    console.log('🏢 Бренд:', product.brand);
+    console.log('📝 Опис:', product.description);
+    console.log('========== КІНЕЦЬ ІНФОРМАЦІЇ ==========');
     
-    // Можна відкрити модальне вікно з деталями
-    // або перейти на окрему сторінку
+    // Можна відкрити модальне вікно
+    alert(`Деталі товару: ${product.name}\n\nКатегорія: ${product.category}\nЦіна: ${product.price} грн\nЗнижка: ${product.discount}%\nРейтинг: ${product.rating}/5`);
   }
 }
