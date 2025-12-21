@@ -4,6 +4,8 @@
   padding: 15px;
   background: white;
   transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
 }
 
 .product-card:hover {
@@ -13,6 +15,36 @@
 
 .product-card.out-of-stock {
   opacity: 0.7;
+}
+
+.product-card.popular {
+  border: 2px solid #FFD700;
+}
+
+/* Стилі для новинки */
+.new-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #2196F3;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  z-index: 1;
+}
+
+/* Стилі для знижки */
+.discount-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  z-index: 1;
 }
 
 .product-image img {
@@ -55,10 +87,27 @@
   margin-bottom: 10px;
 }
 
+.price-container {
+  display: flex;
+  flex-direction: column;
+}
+
 .price {
   font-size: 20px;
   font-weight: bold;
   color: #2E8B57;
+}
+
+.price.old-price {
+  font-size: 16px;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.discounted-price {
+  font-size: 20px;
+  font-weight: bold;
+  color: #ff4444;
 }
 
 .rating {

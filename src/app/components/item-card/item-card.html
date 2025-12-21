@@ -1,7 +1,23 @@
-<div class="product-card" [class.out-of-stock]="!product.inStock">
+<div class="product-card" [class.popular]="product.popular" [class.out-of-stock]="!product.inStock">
+  
+  <!-- *ngIf для новинки -->
+  <div class="new-badge" *ngIf="product.isNew">
+    🆕 НОВИНКА
+  </div>
+  
+  <!-- [ngStyle] для знижки -->
+  <div class="discount-badge" *ngIf="product.discount > 0" 
+       [ngStyle]="{
+         'background-color': product.discount > 20 ? '#ff4444' : '#4CAF50',
+         'color': 'white'
+       }">
+    -{{ product.discount }}%
+  </div>
+  
   <div class="product-image">
     <img [src]="product.imageUrl" [alt]="product.name">
   </div>
+  
   <div class="product-info">
     <h3>{{ product.name }}</h3>
     <p class="brand">{{ product.brand }}</p>
@@ -9,11 +25,27 @@
     <p class="description">{{ product.description }}</p>
     
     <div class="price-rating">
-      <span class="price">{{ product.price }} грн</span>
+      <!-- [ngClass] для старої ціни -->
+      <div class="price-container">
+        <span class="price" [class.old-price]="product.discount > 0">
+          {{ product.price }} грн
+        </span>
+        
+        <!-- *ngIf для ціни зі знижкою -->
+        <span class="discounted-price" *ngIf="product.discount > 0">
+          {{ product.price * (100 - product.discount) / 100 | number:'1.0-0' }} грн
+        </span>
+      </div>
+      
       <span class="rating">★ {{ product.rating }}/5</span>
     </div>
     
-    <p class="stock-status" [class.in-stock]="product.inStock" [class.out-of-stock]="!product.inStock">
+    <!-- [ngClass] динамічний клас для статусу -->
+    <p class="stock-status" 
+       [ngClass]="{
+         'in-stock': product.inStock,
+         'out-of-stock': !product.inStock
+       }">
       {{ product.inStock ? '✅ В наявності' : '❌ Немає в наявності' }}
     </p>
   </div>
