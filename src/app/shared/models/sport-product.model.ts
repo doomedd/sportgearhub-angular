@@ -8,7 +8,8 @@ export interface SportProduct {
   imageUrl: string;
   rating: number;
   inStock: boolean;
-  isNew: boolean;           // для *ngIf
-  discount: number;         // для [ngStyle]
-  popular: boolean;         // для [ngClass]
+  isNew: boolean;
+  discount: number;
+  popular: boolean;
+  quantity: number;  // Додаємо кількість для демонстрації
 }

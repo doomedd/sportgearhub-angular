@@ -1,30 +1,35 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';  // Для [(ngModel)]
 import { SportProduct } from '../../shared/models/sport-product.model';
 import { ItemCard } from '../item-card/item-card';
 
 @Component({
   selector: 'app-items-list',
   standalone: true,
-  imports: [CommonModule, ItemCard],
+  imports: [CommonModule, FormsModule, ItemCard],
   templateUrl: './items-list.html',
   styleUrls: ['./items-list.css']
 })
 export class ItemsList {
-  products: SportProduct[] = [
+  searchText: string = '';
+  
+  // Оригінальний масив товарів
+  allProducts: SportProduct[] = [
     {
       id: 1,
       name: 'Футбольний м\'яч',
       category: 'Футбол',
       price: 799,
       brand: 'Nike',
-      description: 'Професійний футбольний м\'яч',
-      imageUrl: 'https://assetmanagerpim-res.cloudinary.com/images/w_600/q_90/0f1f176044004908a7ee879b69f7db66_9366/JD8021_00_plp_standard.WebP',
+      description: 'Професійний футбольний м\'яч для матчів',
+      imageUrl: 'https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=400&h=300&fit=crop',
       rating: 4.5,
       inStock: true,
-      isNew: true,      // Показувати "Новинка"
-      discount: 0,      // Без знижки
-      popular: true     // Популярний товар
+      isNew: true,
+      discount: 0,
+      popular: true,
+      quantity: 15
     },
     {
       id: 2,
@@ -33,12 +38,13 @@ export class ItemsList {
       price: 1299,
       brand: 'Spalding',
       description: 'Офіційний баскетбольний м\'яч NBA',
-      imageUrl: 'https://i.terrasport.ua/2024/11_05/15_15/u_files_store_1_3456486.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=400&h=300&fit=crop',
       rating: 4.8,
       inStock: true,
       isNew: false,
-      discount: 15,     // Знижка 15%
-      popular: true
+      discount: 15,
+      popular: true,
+      quantity: 8
     },
     {
       id: 3,
@@ -47,12 +53,13 @@ export class ItemsList {
       price: 2499,
       brand: 'Wilson',
       description: 'Професійна тенісна ракетка для турнірів',
-      imageUrl: 'https://m.sportmarket.ua/image/cache/catalog/i/cp/dm/3f571d33cf70ddb214a04d6b5c5c8bbb-800x800.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1595435934247-5d33b7eac3c1?w=400&h=300&fit=crop',
       rating: 4.7,
       inStock: false,
       isNew: true,
       discount: 0,
-      popular: false
+      popular: false,
+      quantity: 0
     },
     {
       id: 4,
@@ -61,12 +68,13 @@ export class ItemsList {
       price: 3599,
       brand: 'Adidas',
       description: 'Легкі бігові кросівки для марафонів',
-      imageUrl: 'https://sportcity.ua/wa-data/public/shop/products/75/05/20575/images/231260/231260.750x0.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=300&fit=crop',
       rating: 4.9,
       inStock: true,
       isNew: false,
-      discount: 25,     // Велика знижка
-      popular: true
+      discount: 25,
+      popular: true,
+      quantity: 12
     },
     {
       id: 5,
@@ -75,12 +83,13 @@ export class ItemsList {
       price: 899,
       brand: 'Proxima',
       description: 'Набір гантелей для домашніх тренувань',
-      imageUrl: 'https://images.prom.ua/2917882000_ganteli-10kg-2sht.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1534258936925-c58bed479fcb?w=400&h=300&fit=crop',
       rating: 4.3,
       inStock: true,
       isNew: false,
       discount: 10,
-      popular: false
+      popular: false,
+      quantity: 20
     },
     {
       id: 6,
@@ -89,12 +98,64 @@ export class ItemsList {
       price: 599,
       brand: 'Speedo',
       description: 'Професійні плавки для змагань',
-      imageUrl: 'https://joma.ua/media/cache/be/19/be1936106cc8ddb0547543a9b3083f4d.webp',
+      imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop',
       rating: 4.6,
       inStock: false,
       isNew: false,
       discount: 0,
-      popular: true
+      popular: true,
+      quantity: 0
     }
   ];
+  
+  // Відфільтрований масив товарів для відображення
+  get products(): SportProduct[] {
+    if (!this.searchText.trim()) {
+      return this.allProducts;
+    }
+    
+    const searchLower = this.searchText.toLowerCase();
+    return this.allProducts.filter(product => 
+      product.name.toLowerCase().includes(searchLower) ||
+      product.category.toLowerCase().includes(searchLower) ||
+      product.brand.toLowerCase().includes(searchLower) ||
+      product.description.toLowerCase().includes(searchLower)
+    );
+  }
+  
+  // Обробник події вибору товару
+  onItemSelected(selectedProduct: SportProduct) {
+    console.log('=== ВИБРАНО ТОВАР (з батьківського компонента) ===');
+    console.log('Назва:', selectedProduct.name);
+    console.log('Ціна:', selectedProduct.price, 'грн');
+    console.log('Категорія:', selectedProduct.category);
+    console.log('Бренд:', selectedProduct.brand);
+    console.log('===============================');
+    
+    // Тут можна додати додаткову логіку, наприклад:
+    // - виділення вибраного товару
+    // - додавання до кошика
+    // - перехід на детальну сторінку
+  }
+  
+  // Обробник події перегляду деталей
+  onViewDetails(product: SportProduct) {
+    console.log('=== ПЕРЕГЛЯД ДЕТАЛЕЙ ===');
+    console.log('Деталі товару:', product);
+    console.log('Повна інформація:');
+    console.log('- ID:', product.id);
+    console.log('- Назва:', product.name);
+    console.log('- Категорія:', product.category);
+    console.log('- Ціна:', product.price, 'грн');
+    console.log('- Знижка:', product.discount, '%');
+    console.log('- Рейтинг:', product.rating);
+    console.log('- Кількість:', product.quantity, 'шт.');
+    console.log('- В наявності:', product.inStock ? 'Так' : 'Ні');
+    console.log('- Новий:', product.isNew ? 'Так' : 'Ні');
+    console.log('- Популярний:', product.popular ? 'Так' : 'Ні');
+    console.log('========================');
+    
+    // Можна відкрити модальне вікно з деталями
+    // або перейти на окрему сторінку
+  }
 }

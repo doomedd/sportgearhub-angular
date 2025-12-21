@@ -136,3 +136,38 @@
   background: #f8d7da;
   color: #721c24;
 }
+
+/* Стилі для кількості */
+.quantity {
+  color: #666;
+  font-size: 14px;
+  margin: 5px 0;
+}
+
+/* Контейнер для кнопок */
+.actions {
+  margin: 10px 0;
+  display: flex;
+  gap: 10px;
+}
+
+/* Кнопка "Детальніше" */
+.details-btn {
+  background: #2E8B57;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.3s;
+}
+
+.details-btn:hover {
+  background: #256e46;
+}
+
+/* Запобігання спливання події */
+button {
+  cursor: pointer;
+}
