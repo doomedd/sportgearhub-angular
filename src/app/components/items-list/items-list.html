@@ -1,0 +1,11 @@
+<div class="items-list">
+  <h2>🏆 Спортивні товари</h2>
+  <p>Знайдіть ідеальне спортивне обладнання для своїх тренувань</p>
+  
+  <div class="products-grid">
+    <app-item-card 
+      *ngFor="let product of products" 
+      [product]="product">
+    </app-item-card>
+  </div>
+</div>

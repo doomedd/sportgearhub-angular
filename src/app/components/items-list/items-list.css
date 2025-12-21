@@ -1,0 +1,21 @@
+.items-list {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.items-list h2 {
+  color: #2E8B57;
+  margin-bottom: 10px;
+}
+
+.items-list p {
+  color: #666;
+  margin-bottom: 30px;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}

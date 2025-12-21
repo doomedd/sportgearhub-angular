@@ -1,0 +1,20 @@
+<div class="product-card" [class.out-of-stock]="!product.inStock">
+  <div class="product-image">
+    <img [src]="product.imageUrl" [alt]="product.name">
+  </div>
+  <div class="product-info">
+    <h3>{{ product.name }}</h3>
+    <p class="brand">{{ product.brand }}</p>
+    <p class="category">Категорія: {{ product.category }}</p>
+    <p class="description">{{ product.description }}</p>
+    
+    <div class="price-rating">
+      <span class="price">{{ product.price }} грн</span>
+      <span class="rating">★ {{ product.rating }}/5</span>
+    </div>
+    
+    <p class="stock-status" [class.in-stock]="product.inStock" [class.out-of-stock]="!product.inStock">
+      {{ product.inStock ? '✅ В наявності' : '❌ Немає в наявності' }}
+    </p>
+  </div>
+</div>
