@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SportProduct } from '../../shared/models/sport-product.model';
 import { ItemCard } from '../item-card/item-card';
-import { DataService } from '../../services/data.service'; // Імпорт сервісу
+import { DataService } from '../../services/data.service';
+import { Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-items-list',
@@ -12,56 +13,71 @@ import { DataService } from '../../services/data.service'; // Імпорт се�
   templateUrl: './items-list.html',
   styleUrls: ['./items-list.css']
 })
-export class ItemsList implements OnInit {
+export class ItemsList implements OnInit, OnDestroy {
   searchText: string = '';
-  allProducts: SportProduct[] = []; // Тепер дані отримуємо з сервісу
-  filteredProducts: SportProduct[] = [];
+  products: SportProduct[] = [];
+  isLoading: boolean = true;
   
-  // Інжектуємо сервіс через конструктор (Dependency Injection)
+  private productsSubscription!: Subscription;
+
   constructor(private dataService: DataService) {}
   
-  // Метод життєвого циклу - викликається після створення компонента
   ngOnInit(): void {
-    // Отримуємо дані з сервісу
-    this.allProducts = this.dataService.getProducts();
-    this.filteredProducts = [...this.allProducts];
+    console.log('🔄 ItemsList компонент ініціалізовано');
     
-    console.log('✅ Дані отримані з сервісу. Кількість товарів:', this.allProducts.length);
-    console.log('📦 Новинки:', this.dataService.getNewProducts().length, 'шт.');
-    console.log('🔥 Популярні:', this.dataService.getPopularProducts().length, 'шт.');
-    console.log('📊 В наявності:', this.dataService.getAvailableProducts().length, 'шт.');
+    // ЗАВДАННЯ 2-3: Підписка на Observable з of()
+    this.dataService.getProducts().subscribe({
+      next: (products) => {
+        console.log('✅ Отримано дані через Observable (of())');
+        this.products = products;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        console.error('❌ Помилка отримання даних:', err);
+        this.isLoading = false;
+      },
+      complete: () => {
+        console.log('🏁 Observable завершено');
+      }
+    });
+
+    // ЗАВДАННЯ 4-5: Підписка на BehaviorSubject для реактивних оновлень
+    this.productsSubscription = this.dataService.getProductsReactive().subscribe({
+      next: (products) => {
+        console.log('⚡ Оновлення через BehaviorSubject. Товарів:', products.length);
+        this.products = products;
+      },
+      error: (err) => {
+        console.error('❌ Помилка BehaviorSubject:', err);
+      }
+    });
   }
-  
-  // Геттер для відфільтрованих товарів
-  get products(): SportProduct[] {
-    if (!this.searchText.trim()) {
-      return this.allProducts;
-    }
-    
-    // Використовуємо метод пошуку з сервісу
-    return this.dataService.searchProducts(this.searchText);
+
+  // ЗАВДАННЯ 5: Реактивний пошук з debounce
+  onSearchChange(): void {
+    console.log('🔍 Пошук змінено на:', this.searchText);
+    this.dataService.updateSearch(this.searchText);
   }
-  
+
+  clearSearch(): void {
+    this.searchText = '';
+    this.dataService.updateSearch('');
+  }
+
   onItemSelected(selectedProduct: SportProduct) {
-    console.log('🔵🔵🔵 ВИБРАНО ТОВАР (з батьківського компонента) 🔵🔵🔵');
+    console.log('========== ВИБРАНО ТОВАР ==========');
     console.log('📦 Назва:', selectedProduct.name);
     console.log('💰 Ціна:', selectedProduct.price, 'грн');
     console.log('🏷️ Категорія:', selectedProduct.category);
     console.log('🏢 Бренд:', selectedProduct.brand);
     console.log('🎯 Рейтинг:', selectedProduct.rating, '/5');
     console.log('📦 В наявності:', selectedProduct.inStock ? '✅ Так' : '❌ Ні');
-    console.log('🔵🔵🔵 КІНЕЦЬ ПОВІДОМЛЕННЯ 🔵🔵🔵');
-    
-    // Додатково: отримуємо деталі товару через сервіс
-    const productDetails = this.dataService.getProductById(selectedProduct.id);
-    if (productDetails) {
-      console.log('📋 Деталі з сервісу:', productDetails);
-    }
+    console.log('📊 Кількість:', selectedProduct.quantity, 'шт.');
+    console.log('====================================');
   }
   
   onViewDetails(product: SportProduct) {
-    console.log('🟢🟢🟢 ПЕРЕГЛЯД ДЕТАЛЕЙ ТОВАРУ 🟢🟢🟢');
-    console.log('========== ПОВНА ІНФОРМАЦІЯ ==========');
+    console.log('========== ДЕТАЛІ ТОВАРУ ==========');
     console.log('🆔 ID:', product.id);
     console.log('📦 Назва:', product.name);
     console.log('🏷️ Категорія:', product.category);
@@ -74,9 +90,16 @@ export class ItemsList implements OnInit {
     console.log('🔥 Популярний:', product.popular ? '✅ Так' : '❌ Ні');
     console.log('🏢 Бренд:', product.brand);
     console.log('📝 Опис:', product.description);
-    console.log('========== КІНЕЦЬ ІНФОРМАЦІЇ ==========');
+    console.log('====================================');
+  }
+
+  // ЗАВДАННЯ 3: Відписка в ngOnDestroy
+  ngOnDestroy(): void {
+    console.log('🗑️ ItemsList компонент знищується, відписка від Observable');
     
-    // Можна відкрити модальне вікно
-    alert(`Деталі товару: ${product.name}\n\nКатегорія: ${product.category}\nЦіна: ${product.price} грн\nЗнижка: ${product.discount}%\nРейтинг: ${product.rating}/5`);
+    if (this.productsSubscription) {
+      this.productsSubscription.unsubscribe();
+      console.log('✅ Відписка від productsSubscription виконана');
+    }
   }
 }

@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { SportProduct } from '../shared/models/sport-product.model';
+import { Observable, BehaviorSubject, of, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Injectable({
-  providedIn: 'root'  // Сервіс доступний по всьому додатку
+  providedIn: 'root'
 })
 export class DataService {
   private products: SportProduct[] = [
@@ -13,7 +15,7 @@ export class DataService {
       price: 799,
       brand: 'Nike',
       description: 'Професійний футбольний м\'яч для матчів',
-      imageUrl: 'https://assetmanagerpim-res.cloudinary.com/images/w_600/q_90/0f1f176044004908a7ee879b69f7db66_9366/JD8021_00_plp_standard.WebP',
+      imageUrl: 'https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=400&h=300&fit=crop',
       rating: 4.5,
       inStock: true,
       isNew: true,
@@ -28,7 +30,7 @@ export class DataService {
       price: 1299,
       brand: 'Spalding',
       description: 'Офіційний баскетбольний м\'яч NBA',
-      imageUrl: 'https://i.terrasport.ua/2024/11_05/15_15/u_files_store_1_3456486.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=400&h=300&fit=crop',
       rating: 4.8,
       inStock: true,
       isNew: false,
@@ -43,7 +45,7 @@ export class DataService {
       price: 2499,
       brand: 'Wilson',
       description: 'Професійна тенісна ракетка для турнірів',
-      imageUrl: 'https://m.sportmarket.ua/image/cache/catalog/i/cp/dm/3f571d33cf70ddb214a04d6b5c5c8bbb-800x800.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1595435934247-5d33b7eac3c1?w=400&h=300&fit=crop',
       rating: 4.7,
       inStock: false,
       isNew: true,
@@ -58,7 +60,7 @@ export class DataService {
       price: 3599,
       brand: 'Adidas',
       description: 'Легкі бігові кросівки для марафонів',
-      imageUrl: 'https://sportcity.ua/wa-data/public/shop/products/75/05/20575/images/231260/231260.750x0.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=300&fit=crop',
       rating: 4.9,
       inStock: true,
       isNew: false,
@@ -73,7 +75,7 @@ export class DataService {
       price: 899,
       brand: 'Proxima',
       description: 'Набір гантелей для домашніх тренувань',
-      imageUrl: 'https://images.prom.ua/2917882000_ganteli-10kg-2sht.jpg',
+      imageUrl: 'https://images.unsplash.com/photo-1534258936925-c58bed479fcb?w=400&h=300&fit=crop',
       rating: 4.3,
       inStock: true,
       isNew: false,
@@ -88,7 +90,7 @@ export class DataService {
       price: 599,
       brand: 'Speedo',
       description: 'Професійні плавки для змагань',
-      imageUrl: 'https://joma.ua/media/cache/be/19/be1936106cc8ddb0547543a9b3083f4d.webp',
+      imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop',
       rating: 4.6,
       inStock: false,
       isNew: false,
@@ -98,43 +100,77 @@ export class DataService {
     }
   ];
 
-  // Метод для отримання всіх товарів
-  getProducts(): SportProduct[] {
-    return this.products;
+  // ЗАВДАННЯ 4: BehaviorSubject для зберігання та трансляції стану
+  private productsSubject = new BehaviorSubject<SportProduct[]>(this.products);
+  products$ = this.productsSubject.asObservable();
+
+  // Subject для обробки пошуку
+  private searchSubject = new Subject<string>();
+
+  constructor() {
+    // Налаштовуємо реактивний пошук з затримкою
+    this.setupReactiveSearch();
   }
 
-  // Метод для отримання товару за ID
-  getProductById(id: number): SportProduct | undefined {
-    return this.products.find(product => product.id === id);
+  // ЗАВДАННЯ 2: Метод повертає Observable<SportProduct[]> з of()
+  getProducts(): Observable<SportProduct[]> {
+    return of(this.products).pipe();
   }
 
-  // Метод для пошуку товарів
-  searchProducts(query: string): SportProduct[] {
-    if (!query.trim()) {
-      return this.products;
-    }
+  // Метод для отримання реактивних даних
+  getProductsReactive(): Observable<SportProduct[]> {
+    return this.products$;
+  }
+
+  // ЗАВДАННЯ 5: Фільтрація даних з оновленням BehaviorSubject
+  filterProducts(searchText: string): void {
+    console.log('🔍 Фільтрація за запитом:', searchText);
     
-    const searchLower = query.toLowerCase();
-    return this.products.filter(product => 
+    if (!searchText.trim()) {
+      this.productsSubject.next(this.products);
+      return;
+    }
+
+    const searchLower = searchText.toLowerCase();
+    const filtered = this.products.filter(product => 
       product.name.toLowerCase().includes(searchLower) ||
       product.category.toLowerCase().includes(searchLower) ||
       product.brand.toLowerCase().includes(searchLower) ||
       product.description.toLowerCase().includes(searchLower)
     );
+
+    this.productsSubject.next(filtered);
   }
 
-  // Метод для отримання новинок
-  getNewProducts(): SportProduct[] {
-    return this.products.filter(product => product.isNew);
+  // Налаштування реактивного пошуку з debounce
+  private setupReactiveSearch(): void {
+    this.searchSubject.pipe(
+      debounceTime(300), // Затримка 300мс
+      distinctUntilChanged() // Тільки якщо значення змінилось
+    ).subscribe(searchText => {
+      this.filterProducts(searchText);
+    });
   }
 
-  // Метод для отримання популярних товарів
-  getPopularProducts(): SportProduct[] {
-    return this.products.filter(product => product.popular);
+  // Метод для оновлення пошукового запиту
+  updateSearch(searchText: string): void {
+    this.searchSubject.next(searchText);
   }
 
-  // Метод для отримання товарів в наявності
-  getAvailableProducts(): SportProduct[] {
-    return this.products.filter(product => product.inStock);
+  // Інші методи без змін
+  getProductById(id: number): Observable<SportProduct | undefined> {
+    return of(this.products.find(product => product.id === id));
+  }
+
+  getNewProducts(): Observable<SportProduct[]> {
+    return of(this.products.filter(product => product.isNew));
+  }
+
+  getPopularProducts(): Observable<SportProduct[]> {
+    return of(this.products.filter(product => product.popular));
+  }
+
+  getAvailableProducts(): Observable<SportProduct[]> {
+    return of(this.products.filter(product => product.inStock));
   }
 }

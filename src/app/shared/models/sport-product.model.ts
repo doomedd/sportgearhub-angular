@@ -11,5 +11,6 @@ export interface SportProduct {
   isNew: boolean;
   discount: number;
   popular: boolean;
-  quantity: number;  // Додаємо кількість для демонстрації
+  quantity: number;
+  createdAt?: Date; // Додамо для демонстрації
 }

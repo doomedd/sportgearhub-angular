@@ -2,19 +2,26 @@
   <h2>🏆 Спортивні товари</h2>
   <p>Знайдіть ідеальне спортивне обладнання для своїх тренувань</p>
   
+  <!-- Індикатор завантаження -->
+  <div *ngIf="isLoading" class="loading">
+    <p>⏳ Завантаження даних...</p>
+  </div>
+  
   <div class="search-container">
     <input 
       type="text" 
       [(ngModel)]="searchText" 
+      (ngModelChange)="onSearchChange()"
       placeholder="Пошук товарів за назвою, категорією, брендом..."
       class="search-input"
     >
+    <button (click)="clearSearch()" class="clear-btn">× Очистити</button>
     <span class="search-results">
       Знайдено: {{ products.length }} товарів
     </span>
   </div>
   
-  <div *ngIf="products.length === 0" class="no-results">
+  <div *ngIf="products.length === 0 && !isLoading" class="no-results">
     <p>😔 За вашим запитом нічого не знайдено. Спробуйте інший пошуковий запит.</p>
   </div>
   
