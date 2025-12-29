@@ -1,6 +1,15 @@
 <div class="items-list">
-  <h2>🏆 Спортивні товари</h2>
-  <p>Знайдіть ідеальне спортивне обладнання для своїх тренувань</p>
+  <div class="list-header">
+    <div>
+      <h2>🏆 Спортивні товари</h2>
+      <p>Знайдіть ідеальне спортивне обладнання для своїх тренувань</p>
+    </div>
+    
+    <!-- Кнопка додавання нового товару -->
+    <a [routerLink]="['/items/new']" class="btn-add-new">
+      ➕ Додати новий товар
+    </a>
+  </div>
   
   <!-- Індикатор завантаження -->
   <div *ngIf="isLoading" class="loading">
@@ -17,20 +26,25 @@
     >
     <button (click)="clearSearch()" class="clear-btn">× Очистити</button>
     <span class="search-results">
-      Знайдено: {{ products.length }} товарів
+      Знайдено: {{ (products$ | async)?.length || 0 }} товарів
     </span>
   </div>
   
-  <div *ngIf="products.length === 0 && !isLoading" class="no-results">
-    <p>😔 За вашим запитом нічого не знайдено. Спробуйте інший пошуковий запит.</p>
-  </div>
-  
-  <div class="products-grid">
-    <app-item-card 
-      *ngFor="let product of products" 
-      [product]="product"
-      (selectItem)="onItemSelected($event)"
-      (viewDetails)="onViewDetails($event)">
-    </app-item-card>
-  </div>
+  <!-- Використання async pipe (ЗАВДАННЯ 3 з попередньої роботи) -->
+  <ng-container *ngIf="products$ | async as products">
+    <div *ngIf="products.length === 0 && !isLoading" class="no-results">
+      <p>😔 За вашим запитом нічого не знайдено. Спробуйте інший пошуковий запит.</p>
+      <a [routerLink]="['/items/new']" class="btn-add-new-small">
+        ➕ Додати перший товар
+      </a>
+    </div>
+    
+    <div class="products-grid">
+      <app-item-card 
+        *ngFor="let product of products" 
+        [product]="product"
+        (selectItem)="onItemSelected($event)">
+      </app-item-card>
+    </div>
+  </ng-container>
 </div>

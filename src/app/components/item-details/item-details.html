@@ -1,0 +1,90 @@
+<div class="item-details" *ngIf="!loading">
+  <!-- Показуємо помилку якщо ID некоректний -->
+  <div *ngIf="isInvalidId" class="not-found">
+    <h2>⚠️ Некоректний запит</h2>
+    <p>Неможливо знайти товар з таким ідентифікатором.</p>
+    <p>Будь ласка, переконайтеся, що ви ввели коректний ID товару.</p>
+    <a routerLink="/items" class="back-btn">← Повернутися до списку товарів</a>
+    <a routerLink="/items/new" class="btn btn-primary" style="margin-left: 10px;">
+      ➕ Додати новий товар
+    </a>
+  </div>
+  
+  <!-- Оригінальний контент (залишаємо без змін) -->
+  <div *ngIf="!(isInvalidId)">
+    <div *ngIf="product$ | async as product; else notFound">
+      <div class="details-header">
+        <a routerLink="/items" class="back-link">← Назад до списку</a>
+        <h1>{{ product.name }}</h1>
+      </div>
+      
+      <div class="details-container">
+        <div class="image-section">
+          <img [src]="product.imageUrl" [alt]="product.name">
+          
+          <div class="badges">
+            <span class="badge new" *ngIf="product.isNew">🆕 НОВИНКА</span>
+            <span class="badge popular" *ngIf="product.popular">🔥 ПОПУЛЯРНИЙ</span>
+            <span class="badge discount" *ngIf="product.discount > 0">
+              -{{ product.discount }}%
+            </span>
+          </div>
+        </div>
+        
+        <div class="info-section">
+          <div class="price-info">
+            <h2 class="price">{{ product.price | currency:'UAH':'symbol':'1.0-0' }}</h2>
+            <span *ngIf="product.discount > 0" class="original-price">
+              {{ product.price * (100 + product.discount) / 100 | currency:'UAH':'symbol':'1.0-0' }}
+            </span>
+          </div>
+          
+          <div class="stock-status" [class.in-stock]="product.inStock" [class.out-of-stock]="!product.inStock">
+            {{ product.inStock ? '✅ В наявності' : '❌ Немає в наявності' }}
+            <span *ngIf="product.inStock">({{ product.quantity }} шт.)</span>
+          </div>
+          
+          <div class="details-grid">
+            <div class="detail-item">
+              <span class="label">Бренд:</span>
+              <span class="value">{{ product.brand }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Категорія:</span>
+              <span class="value">{{ product.category }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Рейтинг:</span>
+              <span class="value">⭐ {{ product.rating }}/5</span>
+            </div>
+            <div class="detail-item" *ngIf="product.createdAt">
+              <span class="label">Додано:</span>
+              <span class="value">{{ product.createdAt | date:'dd.MM.yyyy' }}</span>
+            </div>
+          </div>
+          
+          <div class="description">
+            <h3>Опис товару</h3>
+            <p>{{ product.description }}</p>
+          </div>
+          
+          <button class="buy-btn" [disabled]="!product.inStock">
+            🛒 Додати до кошика
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <ng-template #notFound>
+      <div class="not-found">
+        <h2>😔 Товар не знайдено</h2>
+        <p>Товар з ID {{ productId }} не існує в нашому каталозі.</p>
+        <a routerLink="/items" class="back-btn">← Повернутися до списку товарів</a>
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+<div class="loading" *ngIf="loading">
+  <p>🔄 Завантаження деталей товару...</p>
+</div>

@@ -1,7 +1,8 @@
 <div class="product-card" 
      [class.popular]="product.popular" 
      [class.out-of-stock]="!product.inStock"
-     (click)="onSelectItem()">
+     (click)="onSelectItem()"
+     appHoverHighlight="#f0f9ff"> <!-- Застосовуємо директиву (ЗАВДАННЯ 4) -->
   
   <div class="new-badge" *ngIf="product.isNew">
     🆕 НОВИНКА
@@ -23,7 +24,9 @@
     <h3>{{ product.name }}</h3>
     <p class="brand">{{ product.brand }}</p>
     <p class="category">Категорія: {{ product.category }}</p>
-    <p class="description">{{ product.description }}</p>
+    
+    <!-- Використовуємо кастомний пайп (ЗАВДАННЯ 2) -->
+    <p class="description">{{ product.description | truncate:100 }}</p>
     
     <div class="price-rating">
       <div class="price-container">
@@ -44,9 +47,12 @@
     </p>
     
     <div class="actions">
-      <button class="details-btn" (click)="onViewDetails($event)">
+      <a 
+        [routerLink]="['/items', product.id]" 
+        class="details-btn"
+        (click)="$event.stopPropagation()">
         Детальніше
-      </button>
+      </a>
     </div>
     
     <p class="stock-status" 

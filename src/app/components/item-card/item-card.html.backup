@@ -1,0 +1,61 @@
+<div class="product-card" 
+     [class.popular]="product.popular" 
+     [class.out-of-stock]="!product.inStock"
+     (click)="onSelectItem()">
+  
+  <div class="new-badge" *ngIf="product.isNew">
+    🆕 НОВИНКА
+  </div>
+  
+  <div class="discount-badge" *ngIf="product.discount > 0" 
+       [ngStyle]="{
+         'background-color': product.discount > 20 ? '#ff4444' : '#4CAF50',
+         'color': 'white'
+       }">
+    -{{ product.discount }}%
+  </div>
+  
+  <div class="product-image">
+    <img [src]="product.imageUrl" [alt]="product.name">
+  </div>
+  
+  <div class="product-info">
+    <h3>{{ product.name }}</h3>
+    <p class="brand">{{ product.brand }}</p>
+    <p class="category">Категорія: {{ product.category }}</p>
+    <p class="description">{{ product.description }}</p>
+    
+    <div class="price-rating">
+      <div class="price-container">
+        <span class="price" [class.old-price]="product.discount > 0">
+          {{ product.price }} грн
+        </span>
+        
+        <span class="discounted-price" *ngIf="product.discount > 0">
+          {{ product.price * (100 - product.discount) / 100 | number:'1.0-0' }} грн
+        </span>
+      </div>
+      
+      <span class="rating">★ {{ product.rating }}/5</span>
+    </div>
+    
+    <p class="quantity" *ngIf="product.inStock">
+      Кількість: {{ product.quantity }} шт.
+    </p>
+    
+    <div class="actions">
+      <!-- ЗАВДАННЯ 4: Замінили кнопку на routerLink -->
+      <a [routerLink]="['/items', product.id]" class="details-link">
+        Детальніше
+      </a>
+    </div>
+    
+    <p class="stock-status" 
+       [ngClass]="{
+         'in-stock': product.inStock,
+         'out-of-stock': !product.inStock
+       }">
+      {{ product.inStock ? '✅ В наявності' : '❌ Немає в наявності' }}
+    </p>
+  </div>
+</div>

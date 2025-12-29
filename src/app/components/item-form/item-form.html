@@ -1,0 +1,252 @@
+<div class="form-container">
+  <div class="form-header">
+    <h2>📝 Додати новий спортивний товар</h2>
+    <p>Заповніть форму для додавання нового товару до каталогу</p>
+  </div>
+
+  <!-- Повідомлення про успіх -->
+  <div *ngIf="submitSuccess" class="alert alert-success">
+    <div class="success-content">
+      <div class="success-icon">✅</div>
+      <div class="success-message">
+        <h4>Товар успішно додано!</h4>
+        <p>{{ errorMessage }}</p>
+        <div class="success-actions">
+          <button class="btn btn-outline-success" (click)="addAnother()">
+            ➕ Додати ще один товар
+          </button>
+          <button *ngIf="lastAddedId" class="btn btn-outline-primary" (click)="goToAddedItem()">
+            👁️ Переглянути доданий товар
+          </button>
+          <a [routerLink]="['/items']" class="btn btn-outline-secondary">
+            📋 Повернутися до списку
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Повідомлення про помилку -->
+  <div *ngIf="submitError" class="alert alert-danger">
+    <div class="error-content">
+      <div class="error-icon">❌</div>
+      <div>
+        <h4>Помилка при додаванні</h4>
+        <p>{{ errorMessage }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Форма (прихована при успіху) -->
+  <form *ngIf="!submitSuccess" [formGroup]="itemForm" (ngSubmit)="onSubmit()" class="product-form">
+    
+    <!-- Ряд 1: Назва та Категорія -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="name">Назва товару *</label>
+        <input 
+          type="text" 
+          id="name" 
+          formControlName="name"
+          class="form-control"
+          placeholder="Наприклад: Футбольний м'яч"
+          [class.is-invalid]="name?.invalid && name?.touched">
+        
+        <div class="error-messages" *ngIf="name?.invalid && name?.touched">
+          <small *ngIf="name?.errors?.['required']">Назва обов'язкова</small>
+          <small *ngIf="name?.errors?.['minlength']">Мінімум 3 символи</small>
+          <small *ngIf="name?.errors?.['maxlength']">Максимум 100 символів</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="category">Категорія *</label>
+        <select 
+          id="category" 
+          formControlName="category"
+          class="form-control"
+          [class.is-invalid]="category?.invalid && category?.touched">
+          <option value="" disabled>Оберіть категорію</option>
+          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+        </select>
+        
+        <div class="error-messages" *ngIf="category?.invalid && category?.touched">
+          <small *ngIf="category?.errors?.['required']">Оберіть категорію</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ряд 2: Ціна та Бренд -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="price">Ціна (грн) *</label>
+        <input 
+          type="number" 
+          id="price" 
+          formControlName="price"
+          class="form-control"
+          placeholder="0"
+          min="1"
+          [class.is-invalid]="price?.invalid && price?.touched">
+        
+        <div class="error-messages" *ngIf="price?.invalid && price?.touched">
+          <small *ngIf="price?.errors?.['required']">Ціна обов'язкова</small>
+          <small *ngIf="price?.errors?.['min']">Мінімум 1 грн</small>
+          <small *ngIf="price?.errors?.['max']">Максимум 100 000 грн</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="brand">Бренд *</label>
+        <select 
+          id="brand" 
+          formControlName="brand"
+          class="form-control"
+          [class.is-invalid]="brand?.invalid && brand?.touched">
+          <option value="" disabled>Оберіть бренд</option>
+          <option *ngFor="let brand of brands" [value]="brand">{{ brand }}</option>
+        </select>
+        
+        <div class="error-messages" *ngIf="brand?.invalid && brand?.touched">
+          <small *ngIf="brand?.errors?.['required']">Оберіть бренд</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Опис товару -->
+    <div class="form-group">
+      <label for="description">Опис товару *</label>
+      <textarea 
+        id="description" 
+        formControlName="description"
+        class="form-control"
+        rows="3"
+        placeholder="Детальний опис товару..."
+        [class.is-invalid]="description?.invalid && description?.touched"></textarea>
+      
+      <div class="error-messages" *ngIf="description?.invalid && description?.touched">
+        <small *ngIf="description?.errors?.['required']">Опис обов'язковий</small>
+        <small *ngIf="description?.errors?.['minlength']">Мінімум 10 символів</small>
+        <small *ngIf="description?.errors?.['maxlength']">Максимум 500 символів</small>
+      </div>
+      <small class="char-count">{{ description?.value?.length || 0 }}/500</small>
+    </div>
+
+    <!-- URL зображення -->
+    <div class="form-group">
+      <label for="imageUrl">URL зображення *</label>
+      <input 
+        type="url" 
+        id="imageUrl" 
+        formControlName="imageUrl"
+        class="form-control"
+        placeholder="https://example.com/image.jpg"
+        [class.is-invalid]="imageUrl?.invalid && imageUrl?.touched">
+      
+      <div class="error-messages" *ngIf="imageUrl?.invalid && imageUrl?.touched">
+        <small *ngIf="imageUrl?.errors?.['required']">URL обов'язковий</small>
+        <small *ngIf="imageUrl?.errors?.['pattern']">Введіть коректний URL (починається з http:// або https://)</small>
+      </div>
+    </div>
+
+    <!-- Ряд 3: Рейтинг, Кількість, Знижка -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="rating">Рейтинг (0-5)</label>
+        <input 
+          type="number" 
+          id="rating" 
+          formControlName="rating"
+          class="form-control"
+          step="0.1"
+          min="0"
+          max="5"
+          [class.is-invalid]="rating?.invalid && rating?.touched">
+        
+        <div class="error-messages" *ngIf="rating?.invalid && rating?.touched">
+          <small *ngIf="rating?.errors?.['min']">Мінімум 0</small>
+          <small *ngIf="rating?.errors?.['max']">Максимум 5</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="quantity">Кількість *</label>
+        <input 
+          type="number" 
+          id="quantity" 
+          formControlName="quantity"
+          class="form-control"
+          min="0"
+          max="1000"
+          [class.is-invalid]="quantity?.invalid && quantity?.touched">
+        
+        <div class="error-messages" *ngIf="quantity?.invalid && quantity?.touched">
+          <small *ngIf="quantity?.errors?.['required']">Кількість обов'язкова</small>
+          <small *ngIf="quantity?.errors?.['min']">Мінімум 0</small>
+          <small *ngIf="quantity?.errors?.['max']">Максимум 1000</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="discount">Знижка (%)</label>
+        <input 
+          type="number" 
+          id="discount" 
+          formControlName="discount"
+          class="form-control"
+          min="0"
+          max="100"
+          [class.is-invalid]="discount?.invalid && discount?.touched">
+        
+        <div class="error-messages" *ngIf="discount?.invalid && discount?.touched">
+          <small *ngIf="discount?.errors?.['min']">Мінімум 0%</small>
+          <small *ngIf="discount?.errors?.['max']">Максимум 100%</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Чекбокси -->
+    <div class="form-checkboxes">
+      <div class="form-check">
+        <input type="checkbox" id="inStock" formControlName="inStock" class="form-check-input">
+        <label for="inStock" class="form-check-label">В наявності</label>
+      </div>
+      
+      <div class="form-check">
+        <input type="checkbox" id="isNew" formControlName="isNew" class="form-check-input">
+        <label for="isNew" class="form-check-label">Новий товар</label>
+      </div>
+      
+      <div class="form-check">
+        <input type="checkbox" id="popular" formControlName="popular" class="form-check-input">
+        <label for="popular" class="form-check-label">Популярний товар</label>
+      </div>
+    </div>
+
+    <!-- Кнопки -->
+    <div class="form-actions">
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="onCancel()"
+        [disabled]="isSubmitting">
+        Скасувати
+      </button>
+      
+      <button 
+        type="submit" 
+        class="btn btn-primary" 
+        [disabled]="itemForm.invalid || isSubmitting">
+        <span *ngIf="!isSubmitting">➕ Додати товар</span>
+        <span *ngIf="isSubmitting">⏳ Додавання...</span>
+      </button>
+    </div>
+
+    <!-- Стан форми -->
+    <div class="form-state">
+      <small>Стан форми: {{ itemForm.valid ? '✅ Валідна' : '❌ Невалідна' }}</small>
+      <small>Змінено: {{ itemForm.dirty ? 'Так' : 'Ні' }}</small>
+      <small>Торкнуто: {{ itemForm.touched ? 'Так' : 'Ні' }}</small>
+    </div>
+  </form>
+</div>

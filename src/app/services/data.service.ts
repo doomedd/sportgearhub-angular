@@ -21,7 +21,8 @@ export class DataService {
       isNew: true,
       discount: 0,
       popular: true,
-      quantity: 15
+      quantity: 15,
+      createdAt: new Date('2024-01-15')
     },
     {
       id: 2,
@@ -36,7 +37,8 @@ export class DataService {
       isNew: false,
       discount: 15,
       popular: true,
-      quantity: 8
+      quantity: 8,
+      createdAt: new Date('2024-02-20')
     },
     {
       id: 3,
@@ -51,7 +53,8 @@ export class DataService {
       isNew: true,
       discount: 0,
       popular: false,
-      quantity: 0
+      quantity: 0,
+      createdAt: new Date('2024-03-10')
     },
     {
       id: 4,
@@ -66,7 +69,8 @@ export class DataService {
       isNew: false,
       discount: 25,
       popular: true,
-      quantity: 12
+      quantity: 12,
+      createdAt: new Date('2024-01-30')
     },
     {
       id: 5,
@@ -81,7 +85,8 @@ export class DataService {
       isNew: false,
       discount: 10,
       popular: false,
-      quantity: 20
+      quantity: 20,
+      createdAt: new Date('2024-02-15')
     },
     {
       id: 6,
@@ -96,11 +101,12 @@ export class DataService {
       isNew: false,
       discount: 0,
       popular: true,
-      quantity: 0
+      quantity: 0,
+      createdAt: new Date('2024-03-05')
     }
   ];
 
-  // ЗАВДАННЯ 4: BehaviorSubject для зберігання та трансляції стану
+  // BehaviorSubject для зберігання та трансляції стану
   private productsSubject = new BehaviorSubject<SportProduct[]>(this.products);
   products$ = this.productsSubject.asObservable();
 
@@ -108,11 +114,10 @@ export class DataService {
   private searchSubject = new Subject<string>();
 
   constructor() {
-    // Налаштовуємо реактивний пошук з затримкою
     this.setupReactiveSearch();
   }
 
-  // ЗАВДАННЯ 2: Метод повертає Observable<SportProduct[]> з of()
+  // Метод повертає Observable<SportProduct[]> з of()
   getProducts(): Observable<SportProduct[]> {
     return of(this.products).pipe();
   }
@@ -122,7 +127,27 @@ export class DataService {
     return this.products$;
   }
 
-  // ЗАВДАННЯ 5: Фільтрація даних з оновленням BehaviorSubject
+  // НОВИЙ МЕТОД: Додавання товару (ЗАВДАННЯ 6)
+  addProduct(product: SportProduct): Observable<SportProduct> {
+    // Генеруємо новий ID
+    const newId = Math.max(...this.products.map(p => p.id)) + 1;
+    const newProduct = {
+      ...product,
+      id: newId,
+      createdAt: new Date()
+    };
+    
+    // Додаємо до масиву
+    this.products.push(newProduct);
+    
+    // Оновлюємо BehaviorSubject
+    this.productsSubject.next([...this.products]);
+    
+    console.log('✅ Товар додано:', newProduct);
+    return of(newProduct);
+  }
+
+  // Фільтрація даних з оновленням BehaviorSubject
   filterProducts(searchText: string): void {
     console.log('🔍 Фільтрація за запитом:', searchText);
     
@@ -157,7 +182,7 @@ export class DataService {
     this.searchSubject.next(searchText);
   }
 
-  // Інші методи без змін
+  // Отримання товару за ID
   getProductById(id: number): Observable<SportProduct | undefined> {
     return of(this.products.find(product => product.id === id));
   }

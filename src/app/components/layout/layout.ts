@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Header } from '../header/header';
 import { Footer } from '../footer/footer';
-import { ItemsList } from '../items-list/items-list';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-layout',
@@ -11,7 +11,7 @@ import { ItemsList } from '../items-list/items-list';
     CommonModule,
     Header,
     Footer,
-    ItemsList
+    RouterModule
   ],
   templateUrl: './layout.html',
   styleUrls: ['./layout.css']
